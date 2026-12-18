@@ -1,10 +1,12 @@
-"""Minimal Agent Runtime entrypoint, used as a deployment fixture.
+"""Agent Runtime entrypoint for the Port catalogue sample agent.
 
-Agent Runtime requires the entrypoint object to expose at least one of `query`,
-`async_query`, `stream_query`, `bidi_stream_query` or `async_stream_query`.
+The entrypoint object is wrapped in `AdkApp`, which is what Agent Runtime introspects to register
+the methods an engine publishes. A hand-written wrapper exposing `query` registers nothing, so the
+engine comes back with no class methods and cannot be invoked at all.
 """
 
 from google.adk.agents import Agent
+from vertexai.agent_engines import AdkApp
 
 root_agent = Agent(
     name="port_catalogue_sample",
@@ -13,13 +15,4 @@ root_agent = Agent(
     instruction="You answer questions about the Port software catalogue.",
 )
 
-
-class PortCatalogueSampleApp:
-    def __init__(self, agent: Agent) -> None:
-        self._agent = agent
-
-    def query(self, message: str = "") -> dict:
-        return {"agent": self._agent.name, "received": message}
-
-
-agent_runtime = PortCatalogueSampleApp(root_agent)
+agent_runtime = AdkApp(agent=root_agent)
